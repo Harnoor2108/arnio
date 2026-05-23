@@ -265,14 +265,32 @@ class ArFrame:
         ArFrame
             New ArFrame containing the first n rows.
         """
-        if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+
+        if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
             raise ValueError(f"`n` must be a non-negative integer, got {n!r}")
 
-        from .convert import from_pandas, to_pandas
+        num_rows = len(self)
 
-        df = to_pandas(self)
+        if num_rows == 0:
+            return self
 
-        return from_pandas(df.head(n))
+        if n > num_rows:
+            return self
+
+        col_names = self.columns
+        
+        new_cols = {}
+
+        for i,col in enumerate(col_names):
+            new_data = [ 
+                self._frame.column_by_index(i).at(r)
+            for r in range(n)
+            ]
+            new_cols[col] = new_data
+        
+        return ArFrame.from_records(
+        [dict(zip(col_names, row)) for row in zip(*(new_cols[col] for col in col_names))])
+    
 
     def tail(self, n: int = 5) -> ArFrame:
         """Return the last n rows as an ArFrame.

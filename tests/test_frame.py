@@ -437,3 +437,63 @@ def test_describe_all_string_columns(csv_with_whitespace):
     for col in ["name", "city"]:
         metric_keys = list(stats[col].keys())
         assert metric_keys == ["count", "nulls", "unique"]
+
+# ArFrame.head() Tests
+
+def test_head_custom_n(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+
+    result = frame.head(n=2)
+
+    assert len(result) == 2
+
+    assert result.columns == frame.columns
+    
+    original_first_two = frame.head(2)
+    assert result.columns == original_first_two.columns
+
+def test_head_n_exceeds_row_count(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+    result = frame.head(n=9999)
+
+    assert len(result) == len(frame)
+    assert result.columns == frame.columns
+
+def test_head_n_equals_one(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+    result = frame.head(n=1)
+
+    assert len(result) == 1
+    assert result.columns == frame.columns
+
+def test_head_invalid_n_zero(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+
+    with pytest.raises(ValueError):
+        frame.head(n=0)
+
+
+def test_head_invalid_n_negative(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+    
+    with pytest.raises(ValueError):
+        frame.head(-5)
+
+def test_head_invalid_type(sample_csv):
+
+    frame = ar.read_csv(sample_csv)
+    
+    with pytest.raises(ValueError):
+        frame.head("1")
+
+def test_head_bool_rejected(sample_csv):
+    frame = ar.read_csv(sample_csv)
+
+    with pytest.raises(ValueError):
+        frame.head(True)
+
