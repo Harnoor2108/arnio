@@ -497,3 +497,9 @@ def test_head_bool_rejected(sample_csv):
     with pytest.raises(ValueError):
         frame.head(True)
 
+def test_head_preserves_dtypes(sample_csv):
+    frame = ar.read_csv(sample_csv)
+
+    result = frame.head(2)
+    for col in frame.columns:
+        assert str(frame.dtypes[col]) == str(result.dtypes[col])
